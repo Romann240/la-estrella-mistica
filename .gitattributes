@@ -1,0 +1,18 @@
+# Todo el texto se guarda con LF: trabajamos en Windows y la CI corre en Linux.
+* text=auto eol=lf
+
+# Binarios
+*.png binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.avif binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.woff binary
+*.woff2 binary
+
+# La vista previa trae las imágenes en base64 (unos 400 KB en pocas líneas):
+# se versiona como texto, pero sin diff legible.
+docs/design/vista-previa/*.html -diff linguist-documentation
