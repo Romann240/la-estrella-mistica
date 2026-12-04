@@ -22,7 +22,7 @@ Monorepo Nx con tres apps: `apps/tienda` (Angular, SSR por ruta), `apps/panel` (
 - **Sin secretos en el repo,** ni siquiera de test. `.env.example` lleva `A VALIDAR` o valores obviamente falsos.
 - **No se inventan datos de negocio:** precios, categorías, intenciones, costos de envío, textos legales, textos de terapias, testimonios y nombres reales quedan `A VALIDAR`. Los ejemplos se marcan como ejemplos ("Ejemplo · …").
 - **Nunca dos sesiones de Claude Code sobre la misma carpeta.** Una sesión por worktree.
-- **Nada de `TODO` sueltos:** lo pendiente es `A VALIDAR` (decisión de negocio) o `A COMPLETAR EN EL NN` (trabajo técnico de un prompt futuro).
+- **Ningún pendiente suelto en comentarios ni en docs:** lo pendiente es `A VALIDAR` (decisión de negocio) o `A COMPLETAR EN EL NN` (trabajo técnico de un prompt futuro).
 - **Las reglas del dominio se prueban con tests que las nombran:** `it('R-STOCK-03: …')`.
 
 ## Convenciones
