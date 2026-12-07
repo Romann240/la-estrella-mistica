@@ -16,6 +16,13 @@ export default defineConfig(() => ({
     coverage: {
       reportsDirectory: '../../coverage/libs/contracts',
       provider: 'v8' as const,
+      include: ['src/**/*.ts'],
+      exclude: ['src/**/*.spec.ts', 'src/**/index.ts'],
+      // Gate del 03A: al menos 95 % en las máquinas de estados y en los serializadores de la URL.
+      thresholds: {
+        'src/**/state-machine.ts': { statements: 95, branches: 95, functions: 95, lines: 95 },
+        'src/**/query*.ts': { statements: 95, branches: 95, functions: 95, lines: 95 },
+      },
     },
   },
 }));

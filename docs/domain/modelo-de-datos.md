@@ -573,7 +573,7 @@ Un pago por pedido (R-PAY-03).
 | `updated_at` | timestamptz | | |
 | `updated_by_account_id` | uuid | null | FK `identity_accounts` |
 
-Claves iniciales (el esquema exacto, A COMPLETAR EN EL 03A):
+Claves iniciales (el esquema exacto de cada una está en `libs/contracts/src/settings/schemas.ts`):
 
 | Clave | Contenido | Default del seed | Pública |
 | --- | --- | --- | --- |

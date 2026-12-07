@@ -1,0 +1,190 @@
+import { z } from 'zod';
+import { defineEndpoint } from '../common/endpoint';
+import { pageOf } from '../common/pagination';
+import { Id } from '../common/primitives';
+import { adminProductQuery } from './query';
+import {
+  AdminCategory,
+  AdminIntention,
+  AdminProduct,
+  AdminProductListItem,
+  CreateCategoryBody,
+  CreateIntentionBody,
+  CreateProductBody,
+  SetProductImagesBody,
+  UpdateCategoryBody,
+  UpdateIntentionBody,
+  UpdateProductBody,
+  UpdateVariantBody,
+  VariantInput,
+} from './schemas';
+
+const idParams = z.object({ id: Id });
+const VARIANT_ERRORS = [
+  'SKU_TAKEN',
+  'VARIANT_ATTRIBUTES_DUPLICATE',
+  'VARIANT_ATTRIBUTES_MISMATCH',
+] as const;
+
+/**
+ * Catálogo en el panel. Nada se borra: productos, variantes, categorías e intenciones se
+ * desactivan con `active: false` (modelo de datos). Todo cambio queda en la auditoría (R-AUDIT-01).
+ */
+export const adminCatalogEndpoints = {
+  searchProducts: defineEndpoint({
+    method: 'GET',
+    path: 'admin/products/search',
+    summary: 'Buscador de productos con filtros de la URL (D6) y estado de stock, paginado de a 50',
+    auth: 'admin',
+    query: adminProductQuery.schema,
+    response: pageOf(AdminProductListItem),
+    errors: [],
+  }),
+  exportProducts: defineEndpoint({
+    method: 'GET',
+    path: 'admin/products/export.csv',
+    summary:
+      'Exporta a CSV las variantes de los productos que cumplen los filtros (una fila por variante)',
+    auth: 'admin',
+    query: adminProductQuery.schema,
+    response: null,
+    responseKind: 'csv',
+    errors: [],
+  }),
+  getProduct: defineEndpoint({
+    method: 'GET',
+    path: 'admin/products/:id',
+    summary: 'Producto completo con variantes, stock e imágenes',
+    auth: 'admin',
+    params: idParams,
+    response: AdminProduct,
+    errors: ['NOT_FOUND'],
+  }),
+  createProduct: defineEndpoint({
+    method: 'POST',
+    path: 'admin/products',
+    summary:
+      'Alta del producto con sus variantes y su stock inicial, en una transacción (R-STOCK-01)',
+    auth: 'admin',
+    body: CreateProductBody,
+    response: AdminProduct,
+    successStatus: 201,
+    errors: ['SLUG_TAKEN', ...VARIANT_ERRORS],
+  }),
+  updateProduct: defineEndpoint({
+    method: 'PATCH',
+    path: 'admin/products/:id',
+    summary: 'Cambia datos del producto, sus ejes, destacado o si está activo',
+    auth: 'admin',
+    params: idParams,
+    body: UpdateProductBody,
+    response: AdminProduct,
+    errors: ['NOT_FOUND', 'SLUG_TAKEN', 'VARIANT_ATTRIBUTES_MISMATCH'],
+  }),
+  createVariant: defineEndpoint({
+    method: 'POST',
+    path: 'admin/products/:id/variants',
+    summary: 'Agrega una variante con su stock inicial',
+    auth: 'admin',
+    params: idParams,
+    body: VariantInput,
+    response: AdminProduct,
+    successStatus: 201,
+    errors: ['NOT_FOUND', ...VARIANT_ERRORS],
+  }),
+  updateVariant: defineEndpoint({
+    method: 'PATCH',
+    path: 'admin/products/:id/variants/:variantId',
+    summary: 'Cambia SKU, atributos, precio, orden o si está activa (el stock va por admin/stock)',
+    auth: 'admin',
+    params: z.object({ id: Id, variantId: Id }),
+    body: UpdateVariantBody,
+    response: AdminProduct,
+    errors: ['NOT_FOUND', ...VARIANT_ERRORS, 'PRODUCT_LAST_VARIANT'],
+  }),
+  setProductImages: defineEndpoint({
+    method: 'PUT',
+    path: 'admin/products/:id/images',
+    summary:
+      'Fija las imágenes del producto en orden, con su texto alternativo (subidas antes con admin/media)',
+    auth: 'admin',
+    params: idParams,
+    body: SetProductImagesBody,
+    response: AdminProduct,
+    errors: ['NOT_FOUND'],
+  }),
+  listCategories: defineEndpoint({
+    method: 'GET',
+    path: 'admin/categories',
+    summary: 'Categorías, activas e inactivas, en orden',
+    auth: 'admin',
+    response: z.array(AdminCategory),
+    errors: [],
+  }),
+  createCategory: defineEndpoint({
+    method: 'POST',
+    path: 'admin/categories',
+    summary: 'Alta de una categoría',
+    auth: 'admin',
+    body: CreateCategoryBody,
+    response: AdminCategory,
+    successStatus: 201,
+    errors: ['SLUG_TAKEN'],
+  }),
+  getCategory: defineEndpoint({
+    method: 'GET',
+    path: 'admin/categories/:id',
+    summary: 'Una categoría',
+    auth: 'admin',
+    params: idParams,
+    response: AdminCategory,
+    errors: ['NOT_FOUND'],
+  }),
+  updateCategory: defineEndpoint({
+    method: 'PATCH',
+    path: 'admin/categories/:id',
+    summary: 'Cambia una categoría o la desactiva',
+    auth: 'admin',
+    params: idParams,
+    body: UpdateCategoryBody,
+    response: AdminCategory,
+    errors: ['NOT_FOUND', 'SLUG_TAKEN'],
+  }),
+  listIntentions: defineEndpoint({
+    method: 'GET',
+    path: 'admin/intentions',
+    summary: 'Intenciones, activas e inactivas, en orden',
+    auth: 'admin',
+    response: z.array(AdminIntention),
+    errors: [],
+  }),
+  createIntention: defineEndpoint({
+    method: 'POST',
+    path: 'admin/intentions',
+    summary: 'Alta de una intención',
+    auth: 'admin',
+    body: CreateIntentionBody,
+    response: AdminIntention,
+    successStatus: 201,
+    errors: ['SLUG_TAKEN'],
+  }),
+  getIntention: defineEndpoint({
+    method: 'GET',
+    path: 'admin/intentions/:id',
+    summary: 'Una intención',
+    auth: 'admin',
+    params: idParams,
+    response: AdminIntention,
+    errors: ['NOT_FOUND'],
+  }),
+  updateIntention: defineEndpoint({
+    method: 'PATCH',
+    path: 'admin/intentions/:id',
+    summary: 'Cambia una intención o la desactiva',
+    auth: 'admin',
+    params: idParams,
+    body: UpdateIntentionBody,
+    response: AdminIntention,
+    errors: ['NOT_FOUND', 'SLUG_TAKEN'],
+  }),
+};

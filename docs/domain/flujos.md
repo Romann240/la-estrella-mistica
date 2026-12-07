@@ -1,6 +1,6 @@
 # Flujos
 
-Diagramas de secuencia de los flujos críticos. Las rutas son orientativas: el registro de endpoints definitivo vive en `libs/contracts` (A COMPLETAR EN EL 03A), siempre bajo `/api/v1`. Los ids de reglas (`R-…`) y de transiciones (`O…`, `P…`) remiten a [reglas.md](reglas.md) y [maquina-de-estados.md](maquina-de-estados.md).
+Diagramas de secuencia de los flujos críticos. Las rutas son orientativas: el registro de endpoints definitivo vive en `libs/contracts` y se lista en [`docs/contracts/v1.md`](../contracts/v1.md), siempre bajo `/api/v1`. Los ids de reglas (`R-…`) y de transiciones (`O…`, `P…`) remiten a [reglas.md](reglas.md) y [maquina-de-estados.md](maquina-de-estados.md).
 
 **Participantes:**
 
