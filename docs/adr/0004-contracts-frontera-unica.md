@@ -1,6 +1,6 @@
 # 0004 · `libs/contracts` (zod) como única frontera entre front y back
 
-- **Estado:** aceptada
+- **Estado:** aceptada; [0011](0011-versiones-del-stack.md) aclara que "zod v1" son los contratos v1 con zod 4
 - **Fecha:** 2026-12-03
 
 ## Contexto

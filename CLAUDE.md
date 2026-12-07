@@ -15,7 +15,8 @@ Monorepo Nx con tres apps: `apps/tienda` (Angular, SSR por ruta), `apps/panel` (
 - **Quién toca qué:**
   - **Back:** `apps/api`, `libs/api/*`, infraestructura, CI y `docs/domain/`.
   - **Front:** `apps/tienda`, `apps/panel`, `libs/ui/*` y `libs/data-access`.
-  - El back no toca carpetas del front y el front no toca `apps/api`.
+  - El back no toca carpetas del front y el front no toca `apps/api` **ni `libs/api/*`**.
+  - Las fronteras de código las hace cumplir ESLint (`@nx/enforce-module-boundaries`, tags `scope:*` y `type:*` en `eslint.config.mjs`): no se desactivan para "hacer pasar" un import.
   - `libs/contracts` es compartido y **solo se cambia en una rama `contracts/<tema>`.**
 - **Los contratos no se cambian en ramas de feature.** Si falta algo, escribí una propuesta en `docs/contracts/proposals/NNNN-*.md` y seguí con un tipo local.
 - **Ningún servicio real sin aprobación explícita en el chat:** ni Mercado Pago (tampoco su sandbox), ni Resend, ni S3, ni correos, ni ninguna API pública. Se prueba con dobles locales: Mailpit, MinIO y el falso de Mercado Pago.
@@ -38,13 +39,48 @@ Monorepo Nx con tres apps: `apps/tienda` (Angular, SSR por ruta), `apps/panel` (
 
 `identity`, `customers`, `catalog`, `inventory`, `orders`, `payments`, `shipping`, `therapies`, `media` y `settings`, más `audit_events` como servicio transversal.
 
-- **Se comunican solo por su API pública** (el servicio que cada módulo exporta). Nunca se importa el repositorio, el esquema ni un archivo interno de otro módulo.
+- Cada módulo es una librería Nx en `libs/api/<modulo>` (`@estrella/api/<modulo>`). `apps/api` solo los compone.
+- **Se comunican solo por su API pública** (el `index.ts` de la librería). Nunca se importa el repositorio, el esquema ni un archivo interno de otro módulo: ESLint rechaza `@estrella/**/src/**` y las rutas relativas entre proyectos.
+- Las dependencias entre módulos forman un grafo sin ciclos (Nx rechaza los ciclos).
 - **Un solo schema de Postgres;** cada tabla lleva el prefijo de su módulo (`inventory_stock`, `orders_orders`).
 - Las transacciones que cruzan módulos (por ejemplo, pago aprobado → reserva convertida → pedido pagado) las coordina el módulo dueño del caso de uso, pasando la transacción por la API pública.
 
 ## Comandos
 
-A COMPLETAR EN EL 02 (instalación, lint, tests, build, Docker Compose de desarrollo y worktrees).
+Requisitos: Node 24 (`.node-version`), pnpm (baja solo la versión de `packageManager`) y Docker Desktop andando.
+
+**Desde cero, en 5 comandos** (en la carpeta del clon o del worktree):
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev:env
+docker compose up -d --wait
+pnpm exec playwright install chromium
+pnpm dev
+```
+
+`pnpm dev:env` crea el `.env` con contraseñas aleatorias y no pisa uno existente. **En los worktrees no lo corras:** copiá el `.env` del clon (ver `docs/runbooks/worktrees.md`), porque los contenedores son compartidos.
+
+| Comando | Qué hace |
+| --- | --- |
+| `pnpm dev` | API en `:3000`, tienda en `:4200` y panel en `:4300`, con proxy de `/api` al 3000 |
+| `pnpm exec nx serve <proyecto>` | Una sola app (`api`, `tienda` o `panel`) |
+| `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm build` | Todo el repo (Vitest para los unitarios) |
+| `pnpm test:integration` | Tests contra Postgres 18 real con Testcontainers (necesita Docker) |
+| `pnpm e2e` | Playwright + axe, solo Chromium |
+| `pnpm format` · `pnpm format:check` | Prettier (los `.md` quedan afuera a propósito) |
+| `pnpm exec nx affected -t lint typecheck test build` | Solo lo afectado contra `main`, como la CI |
+| `docker compose up -d --wait` · `docker compose down` | Postgres `:5432`, Mailpit (SMTP `:1025`, UI `:8025`) y RustFS (S3 `:9000`, consola `:9001`) |
+
+**Carpetas:**
+
+| Carpeta | Para qué |
+| --- | --- |
+| `C:\lla_estrella_mistica_web\la-estrella-mistica` | Clon principal: queda en `main` y solo se usa para crear los worktrees |
+| `C:\la_estrella_mistica\wt-back` | Worktree del back (desde el 03) |
+| `C:\la_estrella_mistica\wt-front` | Worktree del front (desde el 03-FRONT) |
+
+**En Windows:** activá las rutas largas (`LongPathsEnabled`; el repo ya tiene `core.longpaths`). En Git Bash, un comando de Docker con rutas absolutas del contenedor necesita `MSYS_NO_PATHCONV=1`.
 
 ## Git
 

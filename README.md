@@ -4,7 +4,7 @@ Tienda online de productos esotéricos (velas, sahumerios, esencias y más) con 
 
 ## Estado
 
-**Fase 0 · Cimientos.** Por ahora el repo tiene solo documentación. El monorepo (Nx con pnpm), las apps y la CI llegan en el prompt 02.
+**Fase 0 · Cimientos.** El monorepo (Nx con pnpm) ya tiene las apps y librerías vacías, los tests, la CI y el Docker Compose de desarrollo. Todavía no hay dominio: los contratos y el esquema llegan en el 03.
 
 | Fase | Contenido |
 | --- | --- |
@@ -33,7 +33,19 @@ Tienda online de productos esotéricos (velas, sahumerios, esencias y más) con 
   - `contracts/<tema>` para cualquier cambio en `libs/contracts`.
 - **Un PR en borrador desde el primer push.** `main` se integra todos los días con `git merge origin/main`.
 - **Commits:** Conventional Commits con el mensaje en español (`feat(orders): reserva de stock al crear el pedido`).
-- **Una persona hace front y back:** se usan dos `git worktree`, una carpeta y una ventana de VS Code por rol. Nunca dos sesiones de Claude Code sobre la misma carpeta. El layout de carpetas y el runbook de worktrees se definen en el 02.
+- **Una persona hace front y back:** se usan dos `git worktree`, una carpeta y una ventana de VS Code por rol. Nunca dos sesiones de Claude Code sobre la misma carpeta. Ver [`docs/runbooks/worktrees.md`](docs/runbooks/worktrees.md).
 - **Sin servicios reales sin aprobación y sin secretos en el repo.** Ver [`CLAUDE.md`](CLAUDE.md).
 
-Los comandos de instalación, build y tests todavía no existen: llegan con el 02.
+## Cómo se levanta
+
+Con Node 24, pnpm y Docker Desktop:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev:env
+docker compose up -d --wait
+pnpm exec playwright install chromium
+pnpm dev
+```
+
+La API queda en `http://localhost:3000/api/health`, la tienda en `http://localhost:4200` y el panel en `http://localhost:4300`. El resto de los comandos está en [`CLAUDE.md`](CLAUDE.md#comandos).

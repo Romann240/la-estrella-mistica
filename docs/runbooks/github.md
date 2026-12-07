@@ -10,25 +10,57 @@ No hay que hacer nada más acá.
 
 ## 2. Protección de `main`
 
-**Se activa después del merge del 02**, cuando exista la CI con el check `ci`. Si se activa antes, ningún PR se puede mergear porque el check requerido no existe.
+**Cuándo:** después de mergear el PR del 02, cuando la CI ya corrió al menos una vez (si no, GitHub no ofrece el check `ci` para elegirlo).
 
-Desde la web, con una cuenta con permisos de administrador del repo:
+**Qué tiene que quedar:**
 
-1. Abrí `https://github.com/Romann240/la-estrella-mistica/settings/branches`.
-2. En **Branch protection rules**, tocá **Add rule** (o **Add classic branch protection rule**). Si GitHub te ofrece **Rulesets**, sirve igual: creá un ruleset para la rama `main` con las mismas opciones.
-3. **Branch name pattern:** `main`.
-4. Marcá:
-   - **Require a pull request before merging.**
-   - **Require status checks to pass before merging**, y buscá y agregá el check `ci`.
-   - **Require branches to be up to date before merging.**
-   - **Require review from Code Owners** (cuando exista `CODEOWNERS`, que crea el 02).
-   - **Do not allow bypassing the above settings.**
-5. Dejá **sin** marcar "Allow force pushes" y "Allow deletions".
-6. Guardá con **Create** o **Save changes**.
+- A `main` se entra solo por PR.
+- El check `ci` en verde es obligatorio. Es el job que agrupa `checks`, `integration` y `e2e` del workflow `.github/workflows/ci.yml`.
+- Sin push directo, sin force push y sin borrar la rama.
+- `CODEOWNERS` asigna la revisión por carpeta.
 
-**Cómo verificar:** `git push origin main` desde una rama local tiene que fallar con un error de rama protegida.
+### Antes de empezar: dos salvedades
 
-> Como hay una sola persona en el equipo, "Require approvals" con 1 aprobación bloquearía tus propios PR (GitHub no deja aprobar el PR propio). El detalle final (aprobaciones, CODEOWNERS y el nombre exacto del check) es A COMPLETAR EN EL 02.
+1. **Plan de GitHub.** En un repo **privado** de una cuenta personal, las reglas de protección y los rulesets **solo están disponibles con GitHub Pro** (o con una organización en Team). Con el plan gratuito, la pantalla aparece pero las reglas no se aplican. Si no tenés Pro, la decisión es A VALIDAR: pasar a Pro, o seguir sin protección hasta tenerlo y respetar las reglas a mano.
+2. **Revisión de Code Owners con una sola persona.** GitHub no deja aprobar el PR propio. Si marcás "Require review from Code Owners", **ningún PR se puede mergear** mientras seas el único dueño. Por eso `CODEOWNERS` queda escrito (asigna la revisión automáticamente) pero la exigencia se activa recién cuando haya dos personas (A VALIDAR).
+
+### Pasos (con un ruleset)
+
+Desde la web, con una cuenta administradora del repo:
+
+1. Abrí `https://github.com/Romann240/la-estrella-mistica/settings/rules`.
+2. Tocá **New ruleset** y después **New branch ruleset**.
+3. **Ruleset name:** `main`. **Enforcement status:** **Active**.
+4. **Bypass list:** dejala vacía.
+5. **Target branches:** **Add target** → **Include default branch** (es `main`).
+6. En **Branch rules**, marcá:
+   - **Restrict deletions.**
+   - **Block force pushes.**
+   - **Require a pull request before merging**, con **Required approvals: 0**. Dejá **sin** marcar "Require review from Code Owners" (ver la salvedad 2).
+   - **Require status checks to pass**: marcá **Require branches to be up to date before merging**, tocá **Add checks** y elegí `ci` (puede aparecer como `ci` con el ícono de GitHub Actions).
+7. Tocá **Create**.
+
+Si preferís la pantalla clásica (`/settings/branches` → **Add classic branch protection rule**, patrón `main`), las opciones equivalentes son: "Require a pull request before merging" (0 aprobaciones), "Require status checks to pass before merging" con `ci` y "Require branches to be up to date", "Do not allow bypassing the above settings", y sin "Allow force pushes" ni "Allow deletions".
+
+### Cómo verificar
+
+1. En una rama local cualquiera:
+
+   ```bash
+   git push origin HEAD:main
+   ```
+
+   Tiene que fallar con un error de rama protegida (`GH013` o `protected branch`).
+2. Abrí un PR de prueba: el botón **Merge** tiene que quedar bloqueado hasta que el check `ci` termine en verde.
+
+### Cuando haya dos personas
+
+1. Cambiá los dueños en `.github/CODEOWNERS` (back y front por separado) en un PR.
+2. En el ruleset, subí **Required approvals** a 1 y marcá **Require review from Code Owners**.
+
+### Volver atrás
+
+En `settings/rules`, abrí el ruleset `main` y cambiá **Enforcement status** a **Disabled** (o borralo).
 
 ## 3. Abrir un PR en borrador desde la web
 
