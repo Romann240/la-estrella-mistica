@@ -1,0 +1,42 @@
+# dependencias
+node_modules
+
+# salidas de build y tests
+dist
+tmp
+out-tsc
+/coverage
+/test-output
+**/playwright-report
+**/test-results
+__screenshots__/
+
+# caché de herramientas
+.nx/cache
+.nx/workspace-data
+.nx/polygraph
+.nx/self-healing
+.nx/migrate-runs
+.angular
+.vitest
+vite.config.*.timestamp*
+vitest.config.*.timestamp*
+
+# entorno local (lo genera pnpm dev:env)
+.env
+.env.*
+!.env.example
+
+# editores
+/.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-workspace
+
+# sistema
+.DS_Store
+Thumbs.db
+npm-debug.log

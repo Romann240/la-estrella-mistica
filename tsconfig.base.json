@@ -1,0 +1,40 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "bundler",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2022",
+    "module": "esnext",
+    "lib": ["es2022", "dom"],
+    "strict": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "paths": {
+      "@estrella/contracts": ["./libs/contracts/src/index.ts"],
+      "@estrella/ui/tokens": ["./libs/ui/tokens/src/index.ts"],
+      "@estrella/api/platform": ["./libs/api/platform/src/index.ts"],
+      "@estrella/api/db": ["./libs/api/db/src/index.ts"],
+      "@estrella/api/identity": ["./libs/api/identity/src/index.ts"],
+      "@estrella/api/customers": ["./libs/api/customers/src/index.ts"],
+      "@estrella/api/catalog": ["./libs/api/catalog/src/index.ts"],
+      "@estrella/api/inventory": ["./libs/api/inventory/src/index.ts"],
+      "@estrella/api/orders": ["./libs/api/orders/src/index.ts"],
+      "@estrella/api/payments": ["./libs/api/payments/src/index.ts"],
+      "@estrella/api/shipping": ["./libs/api/shipping/src/index.ts"],
+      "@estrella/api/therapies": ["./libs/api/therapies/src/index.ts"],
+      "@estrella/api/media": ["./libs/api/media/src/index.ts"],
+      "@estrella/api/settings": ["./libs/api/settings/src/index.ts"],
+      "@estrella/ui/kit": ["./libs/ui/kit/src/index.ts"],
+      "@estrella/data-access": ["./libs/data-access/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

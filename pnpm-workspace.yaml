@@ -1,0 +1,12 @@
+allowBuilds:
+  nx: true
+  esbuild: true
+  '@parcel/watcher': true
+  unrs-resolver: false
+  '@nestjs/core': false
+  lmdb: false
+  msgpackr-extract: false
+  '@swc/core': true
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
