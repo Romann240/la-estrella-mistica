@@ -1,5 +1,7 @@
 export * from './catalog';
 export * from './common';
+export * from './customers';
+export * from './identity';
 export * from './inventory';
 export * from './media';
 export * from './orders';
