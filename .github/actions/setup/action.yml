@@ -1,0 +1,13 @@
+name: Preparar el workspace
+description: pnpm (versión de packageManager), Node (versión de .node-version) con caché de pnpm e instalación.
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@v4
+    - uses: actions/setup-node@v5
+      with:
+        node-version-file: .node-version
+        cache: pnpm
+    - name: Instalar dependencias
+      shell: bash
+      run: pnpm install --frozen-lockfile
