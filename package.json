@@ -17,7 +17,12 @@
     "e2e": "nx run-many -t e2e",
     "build": "nx run-many -t build",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "db:generate": "drizzle-kit generate --config libs/api/db/drizzle.config.ts",
+    "db:migrate": "tsx --env-file-if-exists=.env libs/api/db/scripts/migrate.ts",
+    "db:seed": "tsx --env-file-if-exists=.env libs/api/db/scripts/seed.ts",
+    "db:seed:perf": "tsx --env-file-if-exists=.env libs/api/db/scripts/seed-perf.ts",
+    "db:reset": "tsx --env-file-if-exists=.env libs/api/db/scripts/reset.ts"
   },
   "dependencies": {
     "@angular/common": "22.2.7",
