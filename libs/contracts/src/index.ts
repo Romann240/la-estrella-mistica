@@ -6,6 +6,7 @@ export * from './inventory';
 export * from './media';
 export * from './orders';
 export * from './payments';
+export * from './registry';
 export * from './settings';
 export * from './shipping';
 export * from './therapies';
