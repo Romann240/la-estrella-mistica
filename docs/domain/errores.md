@@ -1,10 +1,10 @@
 # Catálogo de errores
 
-Formato RFC 9457 (`application/problem+json`) con un `code` estable en `SCREAMING_SNAKE_CASE` (ADR 0008). Este catálogo se **documenta** acá y se **implementa** como enum cerrado en `libs/contracts`, con su estado HTTP (A COMPLETAR EN EL 03A).
+Formato RFC 9457 (`application/problem+json`) con un `code` estable en `SCREAMING_SNAKE_CASE` (ADR 0008). Este catálogo se **documenta** acá y se **implementa** como enum cerrado en `libs/contracts` (`errorCatalog`, con su estado HTTP, y `problemSchemas`, con los campos extra de cada `code`).
 
 ```json
 {
-  "type": "https://example.invalid/problems/stock-version-conflict",
+  "type": "about:blank",
   "title": "El stock cambió",
   "status": 409,
   "code": "STOCK_VERSION_CONFLICT",
@@ -15,7 +15,7 @@ Formato RFC 9457 (`application/problem+json`) con un `code` estable en `SCREAMIN
 }
 ```
 
-El ejemplo es ilustrativo; la forma de `type` (URL o `about:blank`) se define en el 03A.
+`type` es siempre `about:blank`: el que discrimina es `code` (decisión del 03A; así no hace falta un dominio, que sigue `A VALIDAR`).
 
 **Reglas del catálogo:**
 
@@ -50,6 +50,7 @@ El ejemplo es ilustrativo; la forma de `type` (URL o `about:blank`) se define en
 | `CODE_EXPIRED` | 422 | El código venció (15 minutos) o fue reemplazado | "El código venció. Pedí uno nuevo." |
 | `CODE_ATTEMPTS_EXCEEDED` | 422 | Se agotaron los 5 intentos del código | "Hiciste muchos intentos con este código. Pedí uno nuevo." |
 | `TOTP_SETUP_REQUIRED` | 403 | El admin no configuró el TOTP todavía | "Configurá tu app autenticadora para terminar de ingresar." |
+| `TOTP_ALREADY_ENABLED` | 409 | El admin pide configurar el TOTP cuando ya lo tiene (agregado en el 03A: evita pisar el segundo factor) | Error de integración. Fallback: "Tu app autenticadora ya está configurada." |
 | `TOTP_INVALID` | 422 | Código TOTP incorrecto | "El código de la app no es correcto. Fijate que la hora del celular esté bien." |
 | `RECOVERY_CODE_INVALID` | 422 | Código de recuperación incorrecto o ya usado | "Ese código de recuperación no es válido o ya se usó." |
 
