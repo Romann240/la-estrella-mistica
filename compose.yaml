@@ -1,0 +1,83 @@
+# Docker Compose de desarrollo (ADR 0009). Lo comparten los dos worktrees: `name` fija el proyecto.
+# Las variables salen del .env de la raíz, que genera `pnpm dev:env`.
+name: estrella
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Falta el .env, corré pnpm dev:env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta el .env, corré pnpm dev:env}
+      POSTGRES_DB: ${POSTGRES_DB:?Falta el .env, corré pnpm dev:env}
+    ports:
+      - '5432:5432'
+    volumes:
+      # Postgres 18 monta el volumen en /var/lib/postgresql (ya no en /data).
+      - postgres-data:/var/lib/postgresql
+      - ./infra/dev/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Doble local de Resend.
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - '1025:1025' # SMTP
+      - '8025:8025' # UI
+    healthcheck:
+      test: ['CMD', '/mailpit', 'readyz']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Doble local del almacenamiento S3 (ADR 0012: RustFS en lugar de MinIO).
+  storage:
+    image: rustfs/rustfs:1.0.7
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:?Falta el .env, corré pnpm dev:env}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:?Falta el .env, corré pnpm dev:env}
+      RUSTFS_CONSOLE_ENABLE: 'true'
+      RUSTFS_CONSOLE_ADDRESS: ':9001'
+    ports:
+      - '9000:9000' # API S3
+      - '9001:9001' # consola: http://localhost:9001/rustfs/console/index.html
+    volumes:
+      - storage-data:/data
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://localhost:9000/health']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Crea el bucket (idempotente) y queda en espera: `docker compose up --wait` toma como
+  # falla un contenedor que termina, así que el "listo" es su healthcheck.
+  storage-init:
+    image: rustfs/rustfs:1.0.7
+    init: true
+    depends_on:
+      storage:
+        condition: service_healthy
+    environment:
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:?Falta el .env, corré pnpm dev:env}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?Falta el .env, corré pnpm dev:env}
+      S3_BUCKET: ${S3_BUCKET:-estrella-media}
+    entrypoint: ['/bin/sh', '-c']
+    command:
+      - >-
+        rm -f /tmp/listo &&
+        rc alias set local http://storage:9000 "$$S3_ACCESS_KEY" "$$S3_SECRET_KEY" &&
+        rc bucket create -p "local/$$S3_BUCKET" &&
+        touch /tmp/listo &&
+        exec sleep infinity
+    healthcheck:
+      test: ['CMD', 'test', '-f', '/tmp/listo']
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+volumes:
+  postgres-data:
+  storage-data:

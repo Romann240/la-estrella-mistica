@@ -1,10 +1,8 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { ApiPlatformModule } from '@estrella/api/platform';
 
+// apps/api solo compone: los módulos de dominio llegan desde libs/api/* a partir del 04.
 @Module({
-  imports: [],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [ApiPlatformModule],
 })
 export class AppModule {}
