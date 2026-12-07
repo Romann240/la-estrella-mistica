@@ -1,0 +1,27 @@
+# Dueños por carpeta (CLAUDE.md, "Quién toca qué").
+# Hoy front y back son la misma persona (@Romann240, A VALIDAR); las rutas quedan
+# separadas para el día que sean dos. Gana la última regla que coincide.
+
+# Por defecto (configuración de la raíz): los dos
+*                       @Romann240
+
+# Back: API, módulos, infraestructura y CI
+/apps/api/              @Romann240
+/libs/api/              @Romann240
+/infra/                 @Romann240
+/tools/                 @Romann240
+/compose.yaml           @Romann240
+/.env.example           @Romann240
+/.github/               @Romann240
+
+# Front: apps, UI y acceso a datos
+/apps/tienda/           @Romann240
+/apps/tienda-e2e/       @Romann240
+/apps/panel/            @Romann240
+/apps/panel-e2e/        @Romann240
+/libs/ui/               @Romann240
+/libs/data-access/      @Romann240
+
+# Los dos: contratos y documentación
+/libs/contracts/        @Romann240
+/docs/                  @Romann240

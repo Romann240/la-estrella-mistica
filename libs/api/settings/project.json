@@ -1,0 +1,9 @@
+{
+  "name": "api-settings",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/api/settings/src",
+  "projectType": "library",
+  "tags": ["scope:api", "type:module"],
+  "// targets": "to see all targets run: nx show project api-settings --web",
+  "targets": {}
+}

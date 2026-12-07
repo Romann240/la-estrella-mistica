@@ -1,0 +1,12 @@
+/dist
+/coverage
+/tmp
+/test-output
+/.nx/cache
+/.nx/workspace-data
+.nx/self-healing
+pnpm-lock.yaml
+docs/design/vista-previa/*.html
+**/playwright-report
+**/test-results
+*.md

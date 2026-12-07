@@ -1,6 +1,6 @@
 # 0009 · Servicios externos detrás de interfaces, con dobles locales
 
-- **Estado:** aceptada
+- **Estado:** aceptada; el doble de S3 (MinIO) lo reemplaza [0012](0012-rustfs-como-doble-de-s3.md)
 - **Fecha:** 2026-12-03
 
 ## Contexto
@@ -13,7 +13,7 @@ La tienda depende de Mercado Pago (pagos), Resend (email) y un almacenamiento co
   - `PaymentGateway` (crear preferencia, consultar pago, buscar pagos por referencia, verificar firma);
   - `EmailSender` (enviar un email transaccional a partir de una plantilla);
   - `Storage` (subir, borrar y obtener la URL pública de un objeto).
-- **Dobles locales**, levantados con Docker Compose de desarrollo (A COMPLETAR EN EL 02):
+- **Dobles locales**, levantados con Docker Compose de desarrollo (`compose.yaml`, desde el 02):
   - **Mailpit** en lugar de Resend;
   - **MinIO** en lugar del proveedor S3 (bucket `estrella-media`);
   - **un servidor falso de Mercado Pago** (`tools/fake-mercadopago`, A COMPLETAR EN EL 07) que implementa solo los endpoints que usa `MercadoPagoGateway`, firma sus webhooks y tiene una página de checkout con "Aprobar", "Rechazar" y "Dejar pendiente".

@@ -1,6 +1,6 @@
 # 0002 · Monolito modular NestJS con un solo schema y prefijos
 
-- **Estado:** aceptada
+- **Estado:** aceptada; la versión de NestJS la reemplaza [0011](0011-versiones-del-stack.md)
 - **Fecha:** 2026-12-03
 
 ## Contexto
