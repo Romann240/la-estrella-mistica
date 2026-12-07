@@ -84,7 +84,13 @@ describe('Problem', () => {
   const base = { type: 'about:blank', title: 'El stock cambió', status: 409 } as const;
 
   it('R-STOCK-05: STOCK_VERSION_CONFLICT exige el valor y la versión actuales', () => {
-    const ok = { ...base, code: 'STOCK_VERSION_CONFLICT', currentOnHand: 7, currentReserved: 2, currentVersion: 15 };
+    const ok = {
+      ...base,
+      code: 'STOCK_VERSION_CONFLICT',
+      currentOnHand: 7,
+      currentReserved: 2,
+      currentVersion: 15,
+    };
     expect(Problem.parse(ok)).toEqual(ok);
     expect(Problem.safeParse({ ...base, code: 'STOCK_VERSION_CONFLICT' }).success).toBe(false);
   });
@@ -95,7 +101,9 @@ describe('Problem', () => {
 
   it('rechaza codes que no están en el catálogo y un type distinto de about:blank', () => {
     expect(Problem.safeParse({ ...base, code: 'NOPE' }).success).toBe(false);
-    expect(Problem.safeParse({ ...base, type: 'https://x', code: 'NOT_FOUND' }).success).toBe(false);
+    expect(Problem.safeParse({ ...base, type: 'https://x', code: 'NOT_FOUND' }).success).toBe(
+      false,
+    );
   });
 
   it('hay un esquema por code', () => {
@@ -167,7 +175,14 @@ describe('defineEndpoint', () => {
 
   it('falla si response no corresponde con responseKind', () => {
     expect(() =>
-      defineEndpoint({ method: 'GET', path: 'x', summary: 'x', auth: 'public', response: null, errors: [] }),
+      defineEndpoint({
+        method: 'GET',
+        path: 'x',
+        summary: 'x',
+        auth: 'public',
+        response: null,
+        errors: [],
+      }),
     ).toThrow(/response/);
   });
 

@@ -62,7 +62,8 @@ const MUTATING: readonly HttpMethod[] = ['POST', 'PUT', 'PATCH', 'DELETE'];
  */
 export function commonErrorsFor(config: EndpointConfig): ErrorCode[] {
   const codes: ErrorCode[] = [];
-  if (config.params || config.query || config.headers || config.body) codes.push('VALIDATION_FAILED');
+  if (config.params || config.query || config.headers || config.body)
+    codes.push('VALIDATION_FAILED');
   if (config.auth !== 'public') codes.push('UNAUTHENTICATED', 'SESSION_EXPIRED', 'FORBIDDEN');
   if (MUTATING.includes(config.method)) codes.push('CSRF_INVALID');
   codes.push('INTERNAL_ERROR');
@@ -80,13 +81,18 @@ export function defineEndpoint<const C extends EndpointConfig>(config: C): Endpo
   const responseKind = config.responseKind ?? 'json';
   const pathParams = pathParamNames(config.path);
   const declared = Object.keys(config.params?.shape ?? {});
-  if (pathParams.length !== declared.length || pathParams.some((name) => !declared.includes(name))) {
+  if (
+    pathParams.length !== declared.length ||
+    pathParams.some((name) => !declared.includes(name))
+  ) {
     throw new Error(
       `${config.method} ${config.path}: los parámetros de la ruta (${pathParams.join(', ')}) no coinciden con params (${declared.join(', ')})`,
     );
   }
   if ((responseKind === 'json') !== (config.response !== null)) {
-    throw new Error(`${config.method} ${config.path}: response debe ser un esquema solo si responseKind es json`);
+    throw new Error(
+      `${config.method} ${config.path}: response debe ser un esquema solo si responseKind es json`,
+    );
   }
   const allErrors = [...new Set<ErrorCode>([...commonErrorsFor(config), ...config.errors])];
   return Object.freeze({
@@ -101,7 +107,10 @@ export function defineEndpoint<const C extends EndpointConfig>(config: C): Endpo
 }
 
 /** Arma la ruta completa reemplazando los `:parametros` (codificados). */
-export function buildPath(endpoint: Pick<Endpoint, 'fullPath'>, params: Record<string, string> = {}): string {
+export function buildPath(
+  endpoint: Pick<Endpoint, 'fullPath'>,
+  params: Record<string, string> = {},
+): string {
   return endpoint.fullPath.replace(PATH_PARAM, (_, name: string) => {
     const value = params[name];
     if (value === undefined) throw new Error(`Falta el parámetro de ruta :${name}`);

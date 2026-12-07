@@ -1,6 +1,6 @@
 # Máquinas de estados
 
-Hay **dos máquinas separadas** (R-ORDER-01): la del pedido (`orders_orders.status`) y la del pago (`payments_payments.status`). Se implementan como datos con funciones puras en `libs/contracts` (`orderTransitions`, `paymentStatuses`, `canTransition` y `nextActions`), A COMPLETAR EN EL 03A.
+Hay **dos máquinas separadas** (R-ORDER-01): la del pedido (`orders_orders.status`) y la del pago (`payments_payments.status`). Se implementan como datos con funciones puras en `libs/contracts` (`orderTransitions`, `checkOrderTransition`, `canTransition` y `nextActions` en `src/orders/state-machine.ts`; `paymentStatuses`, `paymentTransitions` y `canPaymentTransition` en `src/payments/state-machine.ts`), con tests que recorren la matriz completa.
 
 Toda transición del pedido:
 

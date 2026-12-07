@@ -38,9 +38,7 @@ export const problemExtras = {
   STOCK_BELOW_RESERVED: { reserved: z.int().min(0) },
   STOCK_INSUFFICIENT: {
     lines: z
-      .array(
-        z.object({ variantId: Id, requested: z.int().min(1), available: z.int().min(0) }),
-      )
+      .array(z.object({ variantId: Id, requested: z.int().min(1), available: z.int().min(0) }))
       .min(1),
   },
   PRODUCT_NOT_AVAILABLE: { products: z.array(productRef).min(1) },
