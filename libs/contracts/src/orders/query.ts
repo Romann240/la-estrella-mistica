@@ -1,4 +1,9 @@
-import { OrderStatus, PaymentStatus, ShippingMethodKind } from '../common/enums';
+import {
+  OrderStatus,
+  PaymentStatus,
+  ShippingMethodKind,
+  WithdrawalRequestStatus,
+} from '../common/enums';
 import {
   dateParam,
   defineQueryCodec,
@@ -28,3 +33,10 @@ export type AdminOrderQuery = ReturnType<typeof adminOrderQuery.parse>;
 /** Mis pedidos (`GET me/orders`): solo la página. */
 export const customerOrderQuery = defineQueryCodec({ page: pageParam() });
 export type CustomerOrderQuery = ReturnType<typeof customerOrderQuery.parse>;
+
+/** Solicitudes de arrepentimiento del panel (`GET admin/withdrawal-requests`). */
+export const withdrawalRequestQuery = defineQueryCodec({
+  status: enumParam('estado', WithdrawalRequestStatus.options),
+  page: pageParam(),
+});
+export type WithdrawalRequestQuery = ReturnType<typeof withdrawalRequestQuery.parse>;
