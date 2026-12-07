@@ -21,6 +21,15 @@
         "commands": ["tsc -p tsconfig.lib.json --noEmit", "tsc -p tsconfig.spec.json --noEmit"],
         "parallel": false
       }
+    },
+    "docs": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["production", "{projectRoot}/scripts/**/*"],
+      "outputs": ["{workspaceRoot}/docs/contracts/v1.md"],
+      "options": {
+        "command": "tsx libs/contracts/scripts/generate-docs.ts"
+      }
     }
   }
 }

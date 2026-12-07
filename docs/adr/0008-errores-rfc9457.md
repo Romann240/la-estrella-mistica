@@ -15,7 +15,7 @@ El front tiene que reaccionar distinto a cada error (por ejemplo, ante `STOCK_IN
   - **`code`:** identificador estable en `SCREAMING_SNAKE_CASE`;
   - campos extra tipados por `code` cuando hace falta (por ejemplo `currentOnHand` y `currentVersion` en `STOCK_VERSION_CONFLICT`).
 - `ErrorCode` es un **enum cerrado** en `libs/contracts`, con su estado HTTP. Cada endpoint declara los `code` que puede devolver.
-- El catálogo se **documenta** en `docs/domain/errores.md` (prompt 01) y se **implementa** en `libs/contracts` (A COMPLETAR EN EL 03A).
+- El catálogo se **documenta** en `docs/domain/errores.md` (prompt 01) y se **implementa** en `libs/contracts` (`errorCatalog` y `problemSchemas`, desde el 03A).
 - Los errores no previstos devuelven 500 `INTERNAL_ERROR`, sin stack ni detalles internos.
 - El front tiene un mensaje es-AR por `code`, con el tono de la marca: qué pasó y qué hacer.
 - Las **advertencias** que no bloquean (como `THERAPY_HEALTH_CLAIM_WARNING`) no son errores: viajan en un campo `warnings` de una respuesta exitosa.
