@@ -5,5 +5,14 @@
   "projectType": "library",
   "tags": ["scope:api", "type:platform"],
   "// targets": "to see all targets run: nx show project api-db --web",
-  "targets": {}
+  "targets": {
+    "test-integration": {
+      "executor": "nx:run-commands",
+      "inputs": ["default", "^production"],
+      "options": {
+        "cwd": "libs/api/db",
+        "command": "vitest run --config vitest.integration.config.mts"
+      }
+    }
+  }
 }

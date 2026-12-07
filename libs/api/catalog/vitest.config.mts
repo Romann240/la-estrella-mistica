@@ -1,8 +1,11 @@
+import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
   cacheDir: '../../../node_modules/.vite/libs/api/catalog',
+  // SWC emite la metadata de los decoradores que necesita la inyección de dependencias de Nest.
+  plugins: [swc.vite({ module: { type: 'es6' } })],
   resolve: {
     tsconfigPaths: true,
   },

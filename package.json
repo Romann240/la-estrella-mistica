@@ -7,7 +7,18 @@
   "engines": {
     "node": ">=24.15.0 <25"
   },
-  "scripts": {},
+  "scripts": {
+    "dev": "nx run-many -t serve -p api tienda panel",
+    "dev:env": "node tools/scripts/dev-env.mjs",
+    "lint": "nx run-many -t lint",
+    "typecheck": "nx run-many -t typecheck",
+    "test": "nx run-many -t test",
+    "test:integration": "nx run-many -t test-integration",
+    "e2e": "nx run-many -t e2e",
+    "build": "nx run-many -t build",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
   "dependencies": {
     "@angular/common": "22.2.7",
     "@angular/compiler": "22.2.7",
