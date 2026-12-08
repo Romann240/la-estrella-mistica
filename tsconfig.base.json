@@ -34,7 +34,8 @@
       "@estrella/api/settings": ["./libs/api/settings/src/index.ts"],
       "@estrella/ui/kit": ["./libs/ui/kit/src/index.ts"],
       "@estrella/data-access": ["./libs/data-access/src/index.ts"],
-      "@estrella/api/db/testing": ["./libs/api/db/testing/index.ts"]
+      "@estrella/api/db/testing": ["./libs/api/db/testing/index.ts"],
+      "@estrella/api/platform/testing": ["./libs/api/platform/testing/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

@@ -1,11 +1,11 @@
+import { configureApp } from '@estrella/api/platform';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app/app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = configureApp(await NestFactory.create(AppModule, { bufferLogs: true }));
   const globalPrefix = 'api';
-  app.setGlobalPrefix(globalPrefix);
   const port = Number(process.env['API_PORT'] ?? 3000);
   await app.listen(port);
   // Set when Nx waits for this server to be ready

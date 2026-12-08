@@ -1,8 +1,8 @@
-import { Module } from '@nestjs/common';
 import { ApiPlatformModule } from '@estrella/api/platform';
+import { Module } from '@nestjs/common';
 
-// apps/api solo compone: los módulos de dominio llegan desde libs/api/* a partir del 04.
+// apps/api solo compone: la plataforma y los módulos de libs/api/*.
 @Module({
-  imports: [ApiPlatformModule],
+  imports: [ApiPlatformModule.forRoot()],
 })
 export class AppModule {}

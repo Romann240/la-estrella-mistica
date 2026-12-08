@@ -1,2 +1,14 @@
 export * from './lib/api-platform.module';
+export * from './lib/app/configure-app';
+export * from './lib/audit/audit.service';
+export * from './lib/clock/clock';
+export * from './lib/config/config';
+export * from './lib/email/email-sender';
+export * from './lib/email/templates';
+export * from './lib/errors/api-problem';
+export * from './lib/errors/problem.filter';
+export * from './lib/http/cookies';
+export * from './lib/http/csrf';
+export * from './lib/http/endpoint';
+export * from './lib/logging/logging';
 export type { HealthResponse } from './lib/health/health.controller';
