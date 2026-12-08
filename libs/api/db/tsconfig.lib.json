@@ -3,9 +3,7 @@
   "compilerOptions": {
     "outDir": "../../../dist/out-tsc",
     "declaration": false,
-    "types": [
-      "node"
-    ],
+    "types": ["node"],
     "target": "es2021",
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
@@ -15,10 +13,7 @@
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": [
-    "src/**/*.ts",
-    "testing/**/*.ts"
-  ],
+  "include": ["src/**/*.ts", "testing/**/*.ts"],
   "exclude": [
     "vite.config.ts",
     "vite.config.mts",
