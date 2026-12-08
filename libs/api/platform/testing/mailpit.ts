@@ -65,6 +65,25 @@ export class MailpitClient {
     return match[1];
   }
 
+  /**
+   * Corre `action` y espera el email nuevo que provoca (los envíos son asíncronos: si ya
+   * había mensajes para esa dirección, `codeFor` podría leer el anterior). Devuelve su código.
+   */
+  async nextCodeFor(
+    to: string,
+    action: () => Promise<unknown>,
+    timeoutMs = 5_000,
+  ): Promise<string> {
+    const before = await this.countFor(to);
+    await action();
+    const deadline = Date.now() + timeoutMs;
+    while ((await this.countFor(to)) <= before) {
+      if (Date.now() > deadline) throw new Error(`No llegó un email nuevo para ${to}`);
+      await sleep(100);
+    }
+    return this.codeFor(to);
+  }
+
   async countFor(to: string): Promise<number> {
     return (await this.messagesFor(to)).length;
   }

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "esnext",
+    "types": ["node"]
+  },
+  "include": ["libs/**/*.ts", "apps/**/*.ts"],
+  "exclude": ["node_modules", "**/*.spec.ts", "**/*.int-spec.ts"]
+}
