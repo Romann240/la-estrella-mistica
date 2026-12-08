@@ -1,5 +1,5 @@
 import { databaseEnums } from '@estrella/contracts';
-import { createTestDatabase, type TestDatabase } from '../testing';
+import { createTestDatabase, type TestDatabase } from '../../testing';
 import { runMigrations } from './migrate';
 
 describe('migraciones', () => {

@@ -1,4 +1,4 @@
-import { createTestDatabase, type TestDatabase } from '../testing';
+import { createTestDatabase, type TestDatabase } from '../../testing';
 
 describe('búsqueda del catálogo (R-CAT-08)', () => {
   let t: TestDatabase;

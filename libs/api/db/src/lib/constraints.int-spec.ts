@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { createTestDatabase, expectPgError, type TestDatabase } from '../testing';
+import { createTestDatabase, expectPgError, type TestDatabase } from '../../testing';
 
 /** Datos mínimos de ejemplo con ids fijos, para probar cada restricción sobre filas válidas. */
 const ID = {
