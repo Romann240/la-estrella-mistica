@@ -165,7 +165,7 @@ Credenciales de admins y clientes (ADR 0007).
 | `created_at` | timestamptz | | |
 
 - Índices: `(scope, subject, created_at)`, `(scope, ip, created_at)`.
-- Se purga periódicamente (A COMPLETAR EN EL 08). Los límites y ventanas exactos, A COMPLETAR EN EL 04.
+- Se purga periódicamente (A COMPLETAR EN EL 08). Los límites y ventanas están en [limites-de-intentos.md](limites-de-intentos.md).
 
 ## customers
 

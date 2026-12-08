@@ -15,6 +15,6 @@ Pasos para las tareas que **hace una persona con credenciales** (GitHub, VPS, DN
 | [github.md](github.md) | Repo, protección de `main` (después del merge del 02) y PR en borrador desde la web | 01 y 02 |
 | [worktrees.md](worktrees.md) | Después del merge del 02: crear, usar y limpiar los worktrees | 02 |
 | `mercadopago.md` | Antes del 07-BACK: aplicación de Checkout Pro y credenciales | A COMPLETAR EN EL 07 |
-| `admin-reset-totp.md` | Cuando un admin pierde el TOTP y los códigos de recuperación | A COMPLETAR EN EL 04 |
+| [admin.md](admin.md) | Crear un admin, su primer ingreso y resetear su TOTP | 04 |
 | `staging.md` | Antes del 09: VPS, dominio, DNS y secretos de GitHub | A COMPLETAR EN EL 09 |
 | `produccion.md` | Antes del 10: Resend, proveedor S3, credenciales de producción y backups | A COMPLETAR EN EL 10 |

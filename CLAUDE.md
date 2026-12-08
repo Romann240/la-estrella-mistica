@@ -77,6 +77,22 @@ pnpm dev
 | `pnpm db:generate` | Genera una migración con `drizzle-kit generate` a partir de los `schema.ts`. **Se revisa a mano; nunca se usa `push`** |
 | `docker compose up -d --wait` · `docker compose down` | Postgres `:5432`, Mailpit (SMTP `:1025`, UI `:8025`) y RustFS (S3 `:9000`, consola `:9001`) |
 
+**La API con un admin de desarrollo** (con Docker andando y el `.env` de `pnpm dev:env`):
+
+```bash
+pnpm db:migrate && pnpm db:seed
+pnpm api:admin create admin.ejemplo@example.com
+pnpm exec nx serve api
+```
+
+- Los emails (códigos del admin y del cliente) llegan a Mailpit: http://localhost:8025.
+- El primer ingreso del admin pide configurar el TOTP: ver `docs/runbooks/admin.md`.
+- El flujo del cliente con `curl` (registro, código en Mailpit, verificación e ingreso) está en `tools/scripts/flujo-cliente.sh`.
+- Las cookies de sesión son `em_sid` (cliente) y `em_admin_sid` (admin). Todo lo que no es `GET` lleva el header `X-XSRF-TOKEN` con la cookie `XSRF-TOKEN` (la deja `GET /api/v1/auth/csrf`).
+- `pnpm api:admin reset-totp <email>` resetea el TOTP de un admin.
+
+**Tests de integración de la API:** cada librería con `test-integration` usa Postgres y Mailpit de Testcontainers (`globalSetup` de `libs/api/db/testing` y `libs/api/platform/testing`) y arma la app con `createTestApp` de `@estrella/api/platform/testing`, con un `FakeClock`.
+
 **Carpetas:**
 
 | Carpeta | Para qué |
