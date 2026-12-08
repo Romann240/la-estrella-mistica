@@ -1,4 +1,4 @@
-import { createTestDatabase, type TestDatabase } from '../testing';
+import { createTestDatabase, type TestDatabase } from '../../testing';
 import { seedProducts } from './data';
 import { seedExample, seedPerformance } from './seed';
 
