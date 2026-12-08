@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import { inject } from 'vitest';
-import { createDatabase, createPool, type Database } from '../lib/client';
+import { createDatabase, createPool, type Database } from '../src/lib/client';
 import { TEMPLATE_DATABASE, withClient, withDatabase } from './template';
 
 declare module 'vitest' {

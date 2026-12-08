@@ -1,6 +1,6 @@
 import { Client } from 'pg';
-import { createDatabase, createPool } from '../lib/client';
-import { runMigrations } from '../lib/migrate';
+import { createDatabase, createPool } from '../src/lib/client';
+import { runMigrations } from '../src/lib/migrate';
 
 /** Base con las migraciones aplicadas, de la que se copia cada base de test (D4 del 03B). */
 export const TEMPLATE_DATABASE = 'estrella_template';
