@@ -1,6 +1,16 @@
 # Modelo de datos
 
-> **Es diseño, no migración.** Lo implementa el 03B en Drizzle, con migraciones SQL revisadas a mano. Si algo cambia al implementarlo, se actualiza este archivo con su porqué. Los fragmentos de SQL son ilustrativos.
+> **Diseño implementado en el 03B.** Las tablas están en Drizzle (`libs/api/<modulo>/src/schema.ts`) y las migraciones en `libs/api/db/migrations/`. Si algo cambia, se actualiza este archivo con su porqué. Los fragmentos de SQL son ilustrativos.
+
+## Implementación (03B)
+
+- **Cada módulo define solo sus tablas** en `libs/api/<modulo>/src/schema.ts`; `audit_events` está en `libs/api/platform`. Los enums de Postgres están en `libs/api/db` y se generan desde `databaseEnums` de `libs/contracts`. `drizzle.config.ts` junta los esquemas por glob: ningún módulo importa el esquema de otro (CLAUDE.md).
+- **Las FK entre módulos** (23, todas `ON DELETE RESTRICT`) van en la migración a mano `0002_cross_module_fks.sql`. *Por qué:* protegen la integridad en la base (ADR 0002) sin acoplar el código de los módulos.
+- **Migraciones, en orden:** `0000_extensions` (a mano: `unaccent`, `pg_trgm` e `immutable_unaccent`), `0001_schema` (generada con `drizzle-kit generate` y revisada: tablas, enums, `CHECK`, índices parciales, GIN y FK dentro de cada módulo), `0002_cross_module_fks` (a mano) y `0003_search_and_views` (a mano: triggers de búsqueda, índices de trigramas e `inventory_availability_v`). Los `CHECK` y los índices parciales que Drizzle 0.45 sabe generar están declarados en el esquema, así quedan en su snapshot.
+- **`CHECK` agregados al implementar** (no estaban escritos abajo): `inventory_stock.version >= 0`; `media_assets` con `content_type` permitido y `width` y `height` mayores que 0; `payments_payments.amount_cents >= 0`. Un test de integración tiene un caso por cada uno de los 41 `CHECK` y falla si aparece uno sin caso.
+- **Imágenes de categorías y terapias:** no tienen `alt_text` propio; la API usa el nombre de la categoría o de la terapia como texto alternativo del contrato `Image`.
+- **"Dado de baja" en el panel** (`AdminCustomerSummary.deletedAt` del contrato) sale de `identity_accounts.deleted_at`; `customers_customers.anonymized_at` registra cuándo se anonimizó el perfil.
+- **Seed** (`pnpm db:seed`): datos "Ejemplo ·" idempotentes con `ON CONFLICT DO NOTHING` (no pisa lo editado desde el panel). El stock inicial se registra como movimiento `adjustment` del sistema (R-STOCK-08).
 
 ## Convenciones
 
@@ -180,7 +190,7 @@ Credenciales de admins y clientes (ADR 0007).
 | `street_number` | text | | |
 | `unit` | text | null | Piso y departamento |
 | `city` | text | | |
-| `province_code` | text | | ISO 3166-2:AR. `CHECK (province_code ~ '^AR-[A-Z]$')` |
+| `province_code` | text | | ISO 3166-2:AR. `CHECK (province_code ~ '^AR-[A-HJ-NP-Z]$')`: las 24 provincias (no existen `AR-I` ni `AR-O`; coincide con `ProvinceCode` de los contratos) |
 | `postal_code` | text | | |
 | `notes` | text | null | Indicaciones para la entrega |
 | `is_default` | boolean | | |
@@ -238,12 +248,14 @@ Credenciales de admins y clientes (ADR 0007).
 | `pickup_only` | boolean | | Default `false` |
 | `featured_rank` | integer | null | `CHECK (featured_rank > 0)`. Null = no destacado |
 | `active` | boolean | | Default `false` hasta que se publica |
-| `search_vector` | tsvector | | `GENERATED ALWAYS AS (…) STORED`, configuración `spanish` con `immutable_unaccent`: nombre peso A; categoría y valores de atributos peso B; descripción peso C |
+| `search_category` | text | | Default `''`. Copia del nombre de la categoría, mantenida por triggers |
+| `search_attributes` | text | | Default `''`. Valores de atributos de las variantes activas, sin repetir, mantenidos por triggers |
+| `search_vector` | tsvector | | `GENERATED ALWAYS AS (…) STORED`, configuración `spanish` con `immutable_unaccent`: `name` peso A; `search_category` y `search_attributes` peso B; `description` peso C |
 | `created_at`, `updated_at` | timestamptz | | |
 
 - `UNIQUE (featured_rank) WHERE featured_rank IS NOT NULL` (R-CAT-06).
 - Índices: **GIN `(search_vector)`** (búsqueda); GIN `(immutable_unaccent(lower(name)) gin_trgm_ops)` (búsqueda por parecido y buscador del panel); `(category_id)`; `(active, created_at DESC)` (orden por novedades); `(featured_rank) WHERE featured_rank IS NOT NULL`.
-- La categoría y los atributos viven en otras tablas: la columna generada no puede leerlos. El 03B decide entre desnormalizar `category_name` y `attribute_values_text` en el producto (actualizadas por la API) o un trigger. A COMPLETAR EN EL 03B.
+- La categoría y los atributos viven en otras tablas y la columna generada no puede leerlos: se copian a `search_category` y `search_attributes` con **triggers** (al crear el producto o cambiarle la categoría, al renombrar la categoría y al cambiar variantes). *Por qué triggers y no la API:* quedan al día aunque se escriba desde el seed o con SQL directo. Se consulta con `search_vector @@ websearch_to_tsquery('spanish', immutable_unaccent(:q))`.
 
 ### `catalog_product_intentions`
 
@@ -535,7 +547,7 @@ Un pago por pedido (R-PAY-03).
 | --- | --- | --- | --- |
 | `id` | uuid | | PK |
 | `method_id` | uuid | | FK `shipping_methods` |
-| `zone_code` | text | | Provincia, ISO 3166-2:AR. `CHECK (zone_code ~ '^AR-[A-Z]$')` |
+| `zone_code` | text | | Provincia, ISO 3166-2:AR. `CHECK (zone_code ~ '^AR-[A-HJ-NP-Z]$')` |
 | `cost_cents` | bigint | | `CHECK (cost_cents >= 0)`. `A VALIDAR` |
 | `active` | boolean | | |
 | `created_at`, `updated_at` | timestamptz | | |

@@ -49,13 +49,14 @@ Monorepo Nx con tres apps: `apps/tienda` (Angular, SSR por ruta), `apps/panel` (
 
 Requisitos: Node 24 (`.node-version`), pnpm (baja solo la versión de `packageManager`) y Docker Desktop andando.
 
-**Desde cero, en 5 comandos** (en la carpeta del clon o del worktree):
+**Desde cero** (en la carpeta del clon o del worktree):
 
 ```bash
 pnpm install --frozen-lockfile
 pnpm dev:env
 docker compose up -d --wait
 pnpm exec playwright install chromium
+pnpm db:migrate && pnpm db:seed
 pnpm dev
 ```
 
@@ -70,6 +71,10 @@ pnpm dev
 | `pnpm e2e` | Playwright + axe, solo Chromium |
 | `pnpm format` · `pnpm format:check` | Prettier (los `.md` quedan afuera a propósito) |
 | `pnpm exec nx affected -t lint typecheck test build` | Solo lo afectado contra `main`, como la CI |
+| `pnpm db:migrate` | Aplica las migraciones pendientes a `DATABASE_URL` (del `.env`) |
+| `pnpm db:seed` · `pnpm db:seed:perf` | Datos de ejemplo idempotentes (24 productos) · 2000 productos para pruebas de búsqueda. `SEED_ADMIN_EMAIL` crea el admin |
+| `pnpm db:reset` | Borra y recrea la base de desarrollo vacía (solo contra `localhost`) |
+| `pnpm db:generate` | Genera una migración con `drizzle-kit generate` a partir de los `schema.ts`. **Se revisa a mano; nunca se usa `push`** |
 | `docker compose up -d --wait` · `docker compose down` | Postgres `:5432`, Mailpit (SMTP `:1025`, UI `:8025`) y RustFS (S3 `:9000`, consola `:9001`) |
 
 **Carpetas:**
